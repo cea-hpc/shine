@@ -1,0 +1,27 @@
+shine (1.6-1) unstable; urgency=medium
+
+  Like the RPM, the package no longer installs a service that mounts Lustre
+  file systems: /etc/init.d/shine and /etc/default/shine are not shipped.
+  A sample script is in /usr/share/shine/shine.init.debian. To mount at
+  boot, set FSLIST in /etc/default/shine (empty or unset means every
+  configured file system), then run:
+    install -D -m 755 /usr/share/shine/shine.init.debian /etc/init.d/shine
+    update-rc.d shine defaults
+  Boot registration needs sysvinit, or systemd with its SysV generator,
+  which systemd removed in version 259.
+
+  On upgrade, an existing /etc/init.d/shine, /etc/default/shine and their
+  rc links are left in place. shine is in /usr/sbin again, where the old
+  script looks for it: if the old script exited silently because shine was
+  missing, it now runs, and with ENABLED set to anything but 0 in
+  /etc/default/shine it mounts FSLIST, or every file system, at the next
+  boot on systems that still run init scripts (see above). Check ENABLED
+  and FSLIST before rebooting.
+
+  Packages up to 1.3.1-1 may stop the old script, which unmounts, while
+  they are upgraded; this package does not start it again, so run
+  "/etc/init.d/shine start" if needed. Purging the package deletes
+  /etc/init.d/shine and /etc/default/shine if they came from an older
+  package; the rc links stay.
+
+ -- Kilian Cavalotti <kilian@stanford.edu>  Thu, 17 Dec 2026 17:45:00 -0800

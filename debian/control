@@ -2,16 +2,18 @@ Source: shine
 Section: admin
 Priority: optional
 Maintainer: Arnaud Guignard <arnaud.guignard@cea.fr>
-Build-Depends: debhelper (>= 9),python (>= 2.6.6-3), python-setuptools (>= 0.6)
-X-Python-Version: >= 2.4
-Standards-Version: 3.9.5
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
 Vcs-Git: http://github.com/cea-hpc/shine.git
 Vcs-Browser: https://github.com/cea-hpc/shine/commits/master
 
 Package: shine
 Architecture: all
-Depends:  ${python:Depends}, ${misc:Depends}, clustershell
+Depends: ${python3:Depends}, ${misc:Depends}, clustershell,
+ python3-clustershell (>= 1.5.1), python3-yaml
 Recommends: vim-addon-manager
+Suggests: python3-requests
 Description: Lustre file system administration utility
  Command line tools designed to setup and manage a Lustre file system on a
  cluster.

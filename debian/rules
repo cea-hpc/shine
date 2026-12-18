@@ -1,14 +1,31 @@
 #!/usr/bin/make -f
 
+# The tests need passwordless ssh to localhost, real block devices and root
+# (see .github/workflows/unittests.yml): do not run them at package build.
+export PYBUILD_DISABLE=test
+
+# Like the RPM: shine in /usr/sbin, the mount script only as a sample in
+# /usr/share/shine (never registered), shine-ha.service as the only unit.
 override_dh_auto_install:
 	dh_auto_install
+	install -d debian/shine/usr/sbin
+	mv debian/shine/usr/bin/shine debian/shine/usr/sbin/shine
+	rmdir debian/shine/usr/bin
 	rm -rf debian/shine/usr/share/vim/vimfiles/
-	rm -rf debian/shine/usr/share/shine/
+	rm -f  debian/shine/usr/share/shine/shine.init.redhat
+	install -m 755 debian/shine.init.debian debian/shine/usr/share/shine/
 	rm -f  debian/shine/var/cache/shine/conf/README
+	install -d debian/shine/usr/lib/systemd/system
+	sed 's|^ExecStart=/usr/bin/python |ExecStart=/usr/bin/python3 |' \
+		scripts/shine-ha.service \
+		> debian/shine/usr/lib/systemd/system/shine-ha.service
+	grep -q '^ExecStart=/usr/bin/python3 ' \
+		debian/shine/usr/lib/systemd/system/shine-ha.service
 
-override_dh_installdocs:
-	dh_installdocs
-	mv debian/shine/usr/share/doc/shine/ChangeLog debian/shine/usr/share/doc/shine/changelog
+# shine-ha needs site configuration first: never enable nor start it. Keep a
+# running shine-ha across upgrades; debian/shine.prerm stops it on removal.
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start --no-stop-on-upgrade
 
 %:
-	dh $@ --with python2 --buildsystem=python_distutils
+	dh $@ --with python3 --buildsystem=pybuild
