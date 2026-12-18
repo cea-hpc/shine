@@ -1,0 +1,16 @@
+#!/bin/sh
+
+set -e
+
+# shine-ha.service is never started by the package, but if the administrator
+# started it, stop it on removal so it does not keep running from removed
+# files. Upgrades leave it running (dh_installsystemd --no-stop-on-upgrade).
+if [ -z "$DPKG_ROOT" ] && [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+  deb-systemd-invoke stop shine-ha.service >/dev/null || true
+fi
+
+#DEBHELPER#
+
+exit 0
+
+# vim: set et sw=2 ts=2 sts=2:

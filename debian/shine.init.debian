@@ -10,6 +10,18 @@
 ### END INIT INFO
 
 # Author: Arnaud Guignard <arnaud.guignard@cea.fr>
+#
+# Sample script, not installed as a service. To mount at boot, check FSLIST
+# below first, then run:
+#   install -D -m 755 /usr/share/shine/shine.init.debian /etc/init.d/shine
+#   update-rc.d shine defaults
+# Boot registration needs sysvinit, or systemd with its SysV generator
+# (removed in systemd 259).
+#
+# Config file /etc/default/shine, example of content:
+# FSLIST=ptmp,testfs
+# If empty, all configured file systems are started/stopped. They can be
+# seen with `shine show fs -v`.
 
 # Do NOT "set -e"
 
@@ -18,16 +30,12 @@ PATH=/sbin:/usr/sbin:/bin:/usr/bin
 NAME=shine
 DAEMON=/usr/sbin/$NAME
 SCRIPTNAME=/etc/init.d/$NAME
-LOCKFILE=/var/lock/subsys/$NAME
 
 # Exit if the package is not installed
 [ -x "$DAEMON" ] || exit 0
 
 # Read configuration variable file if it is present
-ENABLED=0
 [ -r /etc/default/$NAME ] && . /etc/default/$NAME
-
-test "$ENABLED" != "0" || exit 0
 
 . /lib/lsb/init-functions
 
@@ -35,7 +43,6 @@ do_start()
 {
 	$DAEMON mount -L -q ${FSLIST:+-f $FSLIST}
 	RETVAL=$?
-	[ $RETVAL -eq 0 ] && touch $LOCKFILE
 	return $RETVAL
 }
 
@@ -43,7 +50,6 @@ do_stop()
 {
 	$DAEMON umount -L -q ${FSLIST:+-f $FSLIST}
 	RETVAL=$?
-	[ $RETVAL -eq 0 ] && rm -f $LOCKFILE
 	return $RETVAL
 }
 
